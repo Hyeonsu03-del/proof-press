@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn Cashu input fees through eight interactive proof-selection puzzles, with transparent receipts and worked answers.">
+<title>Proof Press · Learn Cashu fees</title>
+<style>
+:root { color-scheme: light; --bg: #f4f2eb; --panel: #fffef9; --ink: #18392f; --muted: #53675d; --accent: #245a43; --line: #d9dfd5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 'DM Sans', system-ui, sans-serif; }
+main { max-width: 1020px; margin: auto; padding: 32px 32px 56px; }
+header, .section-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+header { padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.brand { font-size: 21px; font-weight: 800; letter-spacing: -.7px; }
+#score { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; background: #e4ebdf; border-radius: 24px; padding: 8px 15px; }
+h1 { font-family: 'DM Serif Text', Georgia, serif; font-weight: 400; font-size: clamp(44px, 7vw, 76px); letter-spacing: -.055em; line-height: 1.06; margin: 42px 0 20px; }
+h1 em { font-weight: 400; color: #6a8052; }
+h2 { font-size: 30px; letter-spacing: -.8px; line-height: 1.25; margin: 10px 0; }
+h3 { font-size: 14px; font-weight: 650; margin: 26px 0 12px; }
+p { color: var(--muted); margin: 12px 0; }
+.intro { max-width: 670px; font-size: 17px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 30px; margin: 28px 0; box-shadow: 0 12px 40px #18392f06; }
+details { margin: 24px 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; }
+summary { cursor: pointer; font-weight: 650; }
+summary:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #9a6434; outline-offset: 4px; }
+.section-top { font-size: 12px; letter-spacing: .05em; color: var(--muted); }
+#lesson { color: var(--accent); font-weight: 650; }
+progress { width: 100%; height: 5px; accent-color: var(--accent); margin: 16px 0 22px; border: 0; border-radius: 4px; overflow: hidden; }
+progress::-webkit-progress-bar { background: #e7ebe1; }
+progress::-webkit-progress-value { background: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 24px 0 0; background: #eef1e8; border-radius: 14px; padding: 16px 4px; }
+.stats div { padding: 0 15px; border-right: 1px solid #d6ddce; color: var(--muted); font-size: 12px; }
+.stats div:last-child { border: 0; }
+.stats small { display: block; font-size: 11px; margin-bottom: 6px; }
+.stats strong { font-size: 27px; line-height: 1.2; color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.proofs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+button { font: inherit; cursor: pointer; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; background: transparent; padding: 12px 18px; min-height: 48px; transition: background .15s, border-color .15s, transform .15s; }
+button:hover:not(:disabled) { border-color: var(--accent); background: #edf1e7; }
+.proof { text-align: left; background: #fff; padding: 16px; position: relative; }
+.proof strong, .proof small { display: block; }
+.proof strong { font-size: 28px; margin: 8px 0; letter-spacing: -.7px; font-variant-numeric: tabular-nums; }
+.proof small { color: var(--muted); font-size: 11px; }
+.proof[aria-pressed=true] { background: #e7efda; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.proof[aria-pressed=true]::after { content: '✓'; position: absolute; top: 12px; right: 14px; color: var(--accent); font-weight: 750; }
+button:disabled { opacity: .55; cursor: default; }
+.proof:disabled { opacity: .8; }
+.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 650; }
+.primary:hover:not(:disabled) { color: #fff; background: #174432; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+#hint { margin-left: auto; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.calculation { overflow-wrap: anywhere; font-size: 12px; font-variant-numeric: tabular-nums; padding: 12px 0 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.receipt { background: #f0f3e9; border-left: 3px solid var(--accent); padding: 18px; white-space: pre-line; overflow-wrap: anywhere; margin: 20px 0; font-size: 14px; line-height: 1.9; }
+#hintText { padding: 14px; background: #f7f0dd; border-radius: 10px; font-size: 14px; }
+#status { min-height: 24px; color: var(--accent); font-size: 14px; font-weight: 600; }
+a { color: var(--accent); text-underline-offset: 3px; }
+footer { font-size: 12px; color: var(--muted); max-width: 780px; }
+[hidden] { display: none !important; }
+.review { padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+@media (max-width: 600px) {
+ main { padding: 20px 16px 40px; } h1 { margin-top: 30px; } .panel { padding: 20px 16px; border-radius: 18px; }
+ .stats, .proofs { grid-template-columns: repeat(2, 1fr); } .stats { gap: 16px 0; }
+ .stats div:nth-child(2) { border: 0; } .actions button { flex: 1 1 120px; } #hint { margin-left: 0; }
+ h2 { font-size: 27px; }
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">Proof Press</span><span id="score" aria-label="Total score">0 / 120 pts</span></header>
+<h1>Small proofs.<br><em>Smarter payments.</em></h1>
+<p class="intro">Learn Cashu input fees by building simulated payments. Choose proofs, compare the fee, and discover what makes a cheaper combination.</p>
+<details id="guide"><summary>How to play · a one-minute guide</summary>
+<p>A proof represents an amount of Cashu ecash. Each card shows its value in satoshis (sat) and its keyset’s input fee rate in parts per thousand (ppk).</p>
+<p>Select enough value to cover the payment and the input fee. Add the selected rates, divide by 1,000, then round up once. Two inputs at 300 ppk each cost 1 sat together. Unused output becomes change.</p>
+<p>Earn 10 points for a successful payment and 5 more for the minimum achievable input fee. Hints are free. Excess change does not reduce your score. Each puzzle awards points once. Reloading starts a new session.</p>
+</details>
+<section class="panel" id="game" aria-labelledby="target">
+<div class="section-top"><span id="round"></span><span id="lesson"></span></div>
+<progress id="progress" max="8" value="0" aria-label="Completed puzzles"></progress>
+<h2 id="target" tabindex="-1"></h2><p id="brief"></p>
+<div class="stats"><div><small>Input value</small><strong id="gross">0</strong> sat</div><div><small>Input fee</small><strong id="fee">0</strong> sat</div><div><small>Net output</small><strong id="net">0</strong> sat</div><div><small>Change</small><strong id="change">—</strong></div></div>
+<div id="formula" class="calculation" aria-live="polite"></div>
+<h3>Choose your proofs</h3><div id="proofs" class="proofs"></div>
+<div class="actions"><button id="submit" class="primary">Check payment</button><button id="clear">Clear</button><button id="hint">Show hint</button></div>
+<p id="hintText" hidden></p><p id="status" role="status" aria-live="polite"></p>
+<div id="receipt" class="receipt" hidden></div>
+<button id="next" class="primary" hidden>Next puzzle</button>
+</section>
+<section class="panel" id="finish" hidden aria-labelledby="complete">
+<h2 id="complete" tabindex="-1">Your fee workshop is complete.</h2><p id="finalScore"></p>
+<p>Review your fees and a cheapest combination for each puzzle. You can replay to try different selections.</p>
+<div id="review"></div><div class="actions"><button class="primary" id="restart">Play again</button></div>
+</section>
+<footer>Educational simulation with illustrative proofs and fee rates. Models sat-denominated input fees at one mint. Lightning routing fees and token exchange are outside this model. <a href="https://cashubtc.github.io/nuts/02/">Read the Cashu NUT-02 specification</a>.</footer>
+<noscript><p>Enable JavaScript to play these interactive puzzles.</p></noscript>
+</main>
+<script id="engine">
+const puzzles = [
+  {
+    "target": 7,
+    "brief": "Different keysets can charge different input fees.",
+    "proofs": [
+      [
+        8,
+        100
+      ],
+      [
+        8,
+        1100
+      ],
+      [
+        4,
+        200
+      ],
+      [
+        4,
+        200
+      ],
+      [
+        2,
+        200
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  {
+    "target": 15,
+    "brief": "Fees are rounded up once, after adding all input fee rates.",
+    "proofs": [
+      [
+        16,
+        1200
+      ],
+      [
+        8,
+        300
+      ],
+      [
+        8,
+        300
+      ],
+      [
+        4,
+        100
+      ],
+      [
+        4,
+        100
+      ],
+      [
+        2,
+        400
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  {
+    "target": 23,
+    "brief": "A larger proof is not always the cheapest option.",
+    "proofs": [
+      [
+        32,
+        2200
+      ],
+      [
+        16,
+        400
+      ],
+      [
+        8,
+        400
+      ],
+      [
+        8,
+        900
+      ],
+      [
+        4,
+        200
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  {
+    "target": 31,
+    "brief": "Different keysets may charge different rates. Compare the combined input fees.",
+    "proofs": [
+      [
+        32,
+        1500
+      ],
+      [
+        16,
+        300
+      ],
+      [
+        16,
+        300
+      ],
+      [
+        8,
+        100
+      ],
+      [
+        8,
+        100
+      ],
+      [
+        4,
+        100
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  {
+    "target": 12,
+    "brief": "A zero-fee keyset can change the optimal combination.",
+    "proofs": [
+      [
+        16,
+        1000
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        8,
+        500
+      ],
+      [
+        4,
+        700
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  {
+    "target": 10,
+    "brief": "Crossing 1,000 ppk adds a whole sat to the fee.",
+    "proofs": [
+      [
+        8,
+        500
+      ],
+      [
+        4,
+        500
+      ],
+      [
+        4,
+        501
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  {
+    "target": 15,
+    "brief": "Compare a single proof with several smaller proofs.",
+    "proofs": [
+      [
+        16,
+        100
+      ],
+      [
+        8,
+        900
+      ],
+      [
+        8,
+        900
+      ],
+      [
+        4,
+        900
+      ],
+      [
+        2,
+        900
+      ]
+    ]
+  },
+  {
+    "target": 29,
+    "brief": "Combine everything you learned to minimize the input fee.",
+    "proofs": [
+      [
+        32,
+        2500
+      ],
+      [
+        16,
+        350
+      ],
+      [
+        8,
+        350
+      ],
+      [
+        8,
+        650
+      ],
+      [
+        4,
+        150
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  }
+];
+
+// Cashu NUT-02 rounds the sum of input fees once for the whole transaction.
+function totals(proofs) {
+  const gross = proofs.reduce((sum, proof) => sum + proof[0], 0);
+  const ppk = proofs.reduce((sum, proof) => sum + proof[1], 0);
+  const fee = Math.floor((ppk + 999) / 1000);
+  return { gross, ppk, fee, net: gross - fee };
+}
+
+function best(puzzle) {
+  let result = null;
+  for (let mask = 1; mask < 2 ** puzzle.proofs.length; mask++) {
+    const selected = puzzle.proofs.filter((proof, index) => mask & (1 << index));
+    const total = totals(selected);
+    if (total.net < puzzle.target) continue;
+    const candidate = { ...total, selected, change: total.net - puzzle.target };
+    const rank = value => [value.fee, value.change, value.selected.length];
+    if (result === null) {
+      result = candidate;
+      continue;
+    }
+    const candidateRank = rank(candidate);
+    const currentRank = rank(result);
+    const firstDifference = candidateRank.findIndex((value, index) => value !== currentRank[index]);
+    if (firstDifference >= 0 && candidateRank[firstDifference] < currentRank[firstDifference]) {
+      result = candidate;
+    }
+  }
+  return result;
+}
+
+function points(total, puzzle) {
+  if (total.net < puzzle.target) return 0;
+  return 10 + (total.fee === best(puzzle).fee ? 5 : 0);
+}
+
+if (typeof module !== 'undefined') module.exports = { puzzles, totals, best, points };
+</script>
+<script>
+const element = id => document.getElementById(id);
+const lessons = ['Keyset rates', 'Round once', 'Proof size', 'Mixed rates', 'Zero fees', 'Fee boundary', 'Input count', 'Final challenge'];
+const hints = [
+  'Compare the two 8 sat cards. Their input fee rates differ.',
+  'The 16 sat card loses 2 sat to fees. Try combining smaller cards.',
+  'A 32 sat proof covers the target, but its fee is 3 sat. Look for a lower total rate.',
+  'Try two 16 sat proofs and calculate their combined fee.',
+  'Select cards from the zero-fee keyset first.',
+  'Exactly 1,000 ppk costs 1 sat. A total of 1,001 ppk costs 2 sat.',
+  'Each input contributes its own rate. Check the single 16 sat proof.',
+  'Aim for at most 1,000 ppk while covering 29 sat plus the fee.'
+];
+let round = 0;
+let score = 0;
+let done = false;
+let selected = new Set();
+let results = [];
+
+function current() { return puzzles[round]; }
+function selectedProofs() { return current().proofs.filter((proof, index) => selected.has(index)); }
+function update() {
+  const total = totals(selectedProofs());
+  element('gross').textContent = total.gross;
+  element('fee').textContent = total.fee;
+  element('net').textContent = total.net;
+  element('change').textContent = total.net >= current().target ? (total.net - current().target) + ' sat' : '—';
+  const rateSum = selectedProofs().map(proof => proof[1]).join(' + ') || '0';
+  element('formula').textContent = 'Fee · (' + rateSum + ') ÷ 1,000, rounded up = ' + total.fee + ' sat';
+  element('submit').disabled = done || selected.size === 0;
+  element('clear').disabled = done || selected.size === 0;
+  element('hint').disabled = done;
+}
+function startRound() {
+  selected.clear();
+  done = false;
+  element('score').textContent = score + ' / ' + puzzles.length * 15 + ' pts';
+  element('round').textContent = 'Puzzle ' + (round + 1) + ' of ' + puzzles.length;
+  element('lesson').textContent = lessons[round];
+  element('progress').value = round;
+  element('target').textContent = 'Deliver ' + current().target + ' sat';
+  element('brief').textContent = current().brief;
+  element('status').textContent = '';
+  element('hintText').hidden = true;
+  element('receipt').hidden = true;
+  element('next').hidden = true;
+  element('next').textContent = round === puzzles.length - 1 ? 'See your results' : 'Next puzzle';
+  element('proofs').replaceChildren();
+  current().proofs.forEach((proof, index) => {
+    const button = document.createElement('button');
+    button.className = 'proof';
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', 'Proof ' + (index + 1) + ', ' + proof[0] + ' sat, ' + proof[1] + ' ppk');
+    button.innerHTML = '<small>Proof ' + (index + 1) + '</small><strong>' + proof[0] + ' sat</strong><small>' + proof[1] + ' ppk per input</small>';
+    button.onclick = () => {
+      if (done) return;
+      if (selected.has(index)) selected.delete(index);
+      else selected.add(index);
+      button.setAttribute('aria-pressed', String(selected.has(index)));
+      element('status').textContent = '';
+      update();
+    };
+    element('proofs').append(button);
+  });
+  update();
+}
+element('clear').onclick = () => {
+  if (done) return;
+  selected.clear();
+  for (const button of element('proofs').children) button.setAttribute('aria-pressed', 'false');
+  element('status').textContent = '';
+  update();
+};
+element('hint').onclick = () => {
+  element('hintText').textContent = hints[round];
+  element('hintText').hidden = false;
+};
+element('submit').onclick = () => {
+  if (done) return;
+  const puzzle = current();
+  const total = totals(selectedProofs());
+  if (total.net < puzzle.target) {
+    element('status').textContent = 'Add ' + (puzzle.target - total.net) + ' more net sats to cover the target.';
+    return;
+  }
+  done = true;
+  const optimal = best(puzzle);
+  const earned = points(total, puzzle);
+  score += earned;
+  results.push({ total, optimal, earned });
+  element('score').textContent = score + ' / ' + puzzles.length * 15 + ' pts';
+  element('progress').value = round + 1;
+  element('status').textContent = earned === 15 ? 'Lowest fee achieved. +15 points.' : 'Payment covered. +10 points.';
+  element('receipt').hidden = false;
+  element('receipt').textContent = [
+    total.gross + ' sat inputs − ' + total.fee + ' sat fee = ' + total.net + ' sat outputs',
+    puzzle.target + ' sat payment + ' + (total.net - puzzle.target) + ' sat change',
+    'A lowest-fee selection · ' + optimal.selected.map(proof => 'Proof ' + (puzzle.proofs.indexOf(proof) + 1) + ' (' + proof[0] + ' sat @ ' + proof[1] + ' ppk)').join(' + '),
+    'Combined rate ' + optimal.ppk + ' ppk → ' + optimal.fee + ' sat fee',
+    (total.fee - optimal.fee) + ' sat available savings.'
+  ].join('\n');
+  for (const button of element('proofs').children) button.disabled = true;
+  element('next').hidden = false;
+  update();
+};
+element('next').onclick = () => {
+  if (!done || round >= puzzles.length) return;
+  round++;
+  if (round < puzzles.length) {
+    startRound();
+    element('target').focus();
+    return;
+  }
+  element('game').hidden = true;
+  element('finish').hidden = false;
+  element('finalScore').textContent = score + ' of ' + puzzles.length * 15 + ' points · ' + results.filter(result => result.earned === 15).length + ' lowest-fee payments.';
+  element('review').replaceChildren();
+  results.forEach((result, index) => {
+    const row = document.createElement('div');
+    row.className = 'review';
+    const title = document.createElement('strong');
+    title.textContent = 'Puzzle ' + (index + 1) + ' · ' + lessons[index];
+    const explanation = document.createElement('p');
+    explanation.textContent = 'Your fee ' + result.total.fee + ' sat · Minimum ' + result.optimal.fee + ' sat. Example inputs ' + result.optimal.selected.map(proof => 'Proof ' + (puzzles[index].proofs.indexOf(proof) + 1) + ' (' + proof[0] + ' sat @ ' + proof[1] + ' ppk)').join(' + ') + '.';
+    row.append(title, explanation);
+    element('review').append(row);
+  });
+  element('complete').focus();
+};
+element('restart').onclick = () => {
+  round = 0;
+  score = 0;
+  results = [];
+  element('game').hidden = false;
+  element('finish').hidden = true;
+  startRound();
+  element('target').focus();
+};
+startRound();
+</script>
+</body></html>
